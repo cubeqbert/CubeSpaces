@@ -45,7 +45,7 @@ and for everyone who misses the desktop cube from Compiz.
 
 ## Requirements
 
-- macOS 14 Sonoma or later (developed and tested mainly on macOS 15 Sequoia, Intel)
+- macOS 14 Sonoma or later (developed and tested on macOS 15 Sequoia, Intel and Apple Silicon)
 - Permissions: **Accessibility** and **Screen & System Audio Recording**
 - For building: Xcode Command Line Tools (`xcode-select --install`)
 
@@ -64,10 +64,14 @@ CubeSpaces makes no network connections.
 ### From a release
 
 1. Download `CubeSpaces-<version>.zip` from the releases page and unzip it.
-2. In the unzipped folder, **right-click `Installieren.command` → Open**
-   (needed the first time, because the app is not notarized by Apple).
-3. The script copies CubeSpaces to *Applications* and removes the quarantine flag.
-4. Start CubeSpaces – the ⧉ icon appears in the menu bar – and follow
+2. In the unzipped folder, double-click `Installieren.command` (“install”). macOS blocks it the
+   first time, because it is not notarized by Apple:
+   - **macOS 15 or later:** close the warning, open System Settings → **Privacy & Security**, scroll
+     down to *Security*, click **Open Anyway** and confirm.
+   - **macOS 14:** right-click `Installieren.command` → **Open**.
+3. The script copies CubeSpaces to *Applications*, removes the quarantine flag and starts the app.
+   Its messages are in German only; when it says *Fertig* (“done”), press Enter to close it.
+4. The ⧉ icon appears in the menu bar – follow
    **⧉ → Help & Setup …**.
 
 ### Build from source
@@ -127,15 +131,17 @@ To force a language: `defaults write de.qbert.CubeSpaces language en` (or `de`),
 - **Private APIs.** CubeSpaces reads Spaces through the private SkyLight framework,
   switches by simulating the Dock's trackpad swipe and drives Mission Control through
   Accessibility. Apple can change any of this without notice.
-- **Not notarized.** The app is signed with a self-made certificate, so Gatekeeper asks for
-  confirmation on first launch.
+- **Not notarized.** The app is signed with a self-made certificate, so macOS blocks the
+  installer the first time – see [Installation](#installation).
 - **macOS's own animation can't be removed**, only hidden: the cube is drawn in overlay
   windows on top while macOS switches underneath.
 - With **separate Spaces**, every included display needs the same number of desktops;
   CubeSpaces can equalize them, during which Mission Control flashes briefly.
 - Full-screen apps and stage manager are not specially handled.
-- Tested mostly on one setup (Intel Mac, macOS 15, a split ultrawide plus an iPad as extra
-  display). Reports from other setups are very welcome.
+- **Known issue:** on a Mac mini M4 a very slight stutter can remain during the animation; the
+  cause is not known yet. Hints are welcome.
+- Tested on two Macs only: an Intel Mac (split ultrawide plus an iPad as extra display) and a
+  Mac mini M4, both with macOS 15. Reports from other setups are very welcome.
 
 ## Troubleshooting
 

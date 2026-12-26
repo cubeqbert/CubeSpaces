@@ -1,4 +1,4 @@
-// CubeSpaces 6.13 – wechselt die Desktops auf ALLEN Monitoren gleichzeitig mit Würfel-Effekt.
+// CubeSpaces 6.14 – wechselt die Desktops auf ALLEN Monitoren gleichzeitig mit Würfel-Effekt.
 //
 // Ablauf bei einem Wechsel:
 //   1. Bildschirmfoto jedes Monitors (ScreenCaptureKit, parallel)

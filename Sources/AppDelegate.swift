@@ -58,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ])
         trimLogIfNeeded()
         removeObsoleteSettings()
-        log("=== CubeSpaces 6.13 startet – \(ProcessInfo.processInfo.operatingSystemVersionString)")
+        log("=== CubeSpaces 6.14 startet – \(ProcessInfo.processInfo.operatingSystemVersionString)")
         log("Getrennte Spaces pro Monitor: \(NSScreen.screensHaveSeparateSpaces)")
         log("SkyLight-Funktionen: \(cgsMainConnectionID != nil && cgsCopyManagedDisplaySpaces != nil)")
 

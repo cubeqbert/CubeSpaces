@@ -49,7 +49,7 @@ für alle, die den Desktop-Würfel von Compiz vermissen.
 
 ## Voraussetzungen
 
-- macOS 14 Sonoma oder neuer (entwickelt und getestet vor allem unter macOS 15 Sequoia, Intel)
+- macOS 14 Sonoma oder neuer (entwickelt und getestet unter macOS 15 Sequoia, Intel und Apple Silicon)
 - Rechte: **Bedienungshilfen** und **Bildschirm- & Systemaudioaufnahme**
 - Zum Bauen: Xcode Command Line Tools (`xcode-select --install`)
 
@@ -68,10 +68,14 @@ CubeSpaces baut keine Netzwerkverbindungen auf.
 ### Fertige Version
 
 1. `CubeSpaces-<Version>.zip` von der Releases-Seite laden und entpacken.
-2. Im entpackten Ordner **Rechtsklick auf `Installieren.command` → Öffnen**
-   (beim ersten Mal nötig, weil die App nicht von Apple notarisiert ist).
-3. Das Skript kopiert CubeSpaces nach *Programme* und entfernt die Quarantäne-Markierung.
-4. CubeSpaces starten – in der Menüleiste erscheint ⧉ – und **⧉ → Hilfe & Einrichtung …**
+2. Im entpackten Ordner `Installieren.command` doppelklicken. Beim ersten Mal blockiert macOS das,
+   weil es nicht von Apple notarisiert ist:
+   - **Ab macOS 15:** Warnung schließen, Systemeinstellungen → **Datenschutz & Sicherheit** öffnen,
+     nach unten zu *Sicherheit* blättern, **Dennoch öffnen** klicken und bestätigen.
+   - **macOS 14:** Rechtsklick auf `Installieren.command` → **Öffnen**.
+3. Das Skript kopiert CubeSpaces nach *Programme*, entfernt die Quarantäne-Markierung und startet
+   die App.
+4. In der Menüleiste erscheint ⧉ – dort **⧉ → Hilfe & Einrichtung …**
    durchgehen.
 
 ### Selbst bauen
@@ -133,14 +137,17 @@ Sprache erzwingen: `defaults write de.qbert.CubeSpaces language de` (oder `en`),
   SkyLight-Framework, wechselt per simulierter Trackpad-Geste des Docks und steuert
   Mission Control über die Bedienungshilfen. Apple kann all das ohne Ankündigung ändern.
 - **Nicht notarisiert.** Die App ist mit einem selbst erstellten Zertifikat signiert, daher
-  fragt Gatekeeper beim ersten Start nach.
+  blockiert macOS das Installationsskript beim ersten Mal – siehe [Installation](#installation).
 - **Die macOS-Animation lässt sich nicht abschalten**, nur verdecken: Der Würfel läuft in
   Overlay-Fenstern darüber, während macOS darunter wechselt.
 - Bei **getrennten Spaces** braucht jeder einbezogene Monitor gleich viele Desktops;
   CubeSpaces gleicht das an, dabei blitzt kurz Mission Control auf.
 - Vollbild-Apps und Stage Manager werden nicht gesondert behandelt.
-- Getestet vor allem an einem Aufbau (Intel-Mac, macOS 15, geteilter Ultrawide plus iPad als
-  Zusatzbildschirm). Rückmeldungen von anderen Aufbauten sind sehr willkommen.
+- **Bekanntes Problem:** Auf einem Mac mini M4 kann während der Animation ein minimaler Ruckler
+  bleiben, die Ursache ist noch nicht bekannt. Hinweise sind willkommen.
+- Bisher nur auf zwei Macs getestet: einem Intel-Mac (geteilter Ultrawide plus iPad als
+  Zusatzbildschirm) und einem Mac mini M4, beide mit macOS 15. Rückmeldungen von anderen Aufbauten
+  sind sehr willkommen.
 
 ## Wenn etwas nicht klappt
 
