@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>de.qbert.CubeSpaces</string>
+	<key>CFBundleName</key>
+	<string>CubeSpaces</string>
+	<key>CFBundleDisplayName</key>
+	<string>CubeSpaces</string>
+	<key>CFBundleExecutable</key>
+	<string>CubeSpaces</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>6.13</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>CubeSpaces möchte nach dem Umstellen der Spaces den Abmelden-Dialog von macOS öffnen.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>

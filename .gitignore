@@ -1,0 +1,6 @@
+.build/
+.paket/
+CubeSpaces.app/
+CubeSpaces-*.zip
+build.log
+.DS_Store
