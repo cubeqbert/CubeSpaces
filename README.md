@@ -4,6 +4,8 @@
 
 *[Deutsche Version: LIESMICH.md](LIESMICH.md)*
 
+![CubeSpaces switching desktops with a rotating glass prism and cube](docs/cube.gif)
+
 macOS switches Spaces one display at a time, and its own animation is a plain slide.
 CubeSpaces is a small menu bar app that switches **all displays together**, arranges your
 desktops in a **grid** and plays a **cube transition** across your monitors – one big cube

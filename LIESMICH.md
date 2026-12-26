@@ -4,6 +4,8 @@
 
 *[English version: README.md](README.md)*
 
+![CubeSpaces wechselt die Schreibtische mit einem gläsernen Prisma und Würfel](docs/cube.gif)
+
 macOS wechselt die Spaces immer nur auf einem Monitor, und die eigene Animation ist ein
 schlichtes Schieben. CubeSpaces ist eine kleine Menüleisten-App, die **alle Monitore
 gemeinsam** wechselt, die Desktops als **Grid** anordnet und den Wechsel als **Würfel**
