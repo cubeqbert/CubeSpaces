@@ -1,4 +1,4 @@
-// CubeSpaces 6.14 – wechselt die Desktops auf ALLEN Monitoren gleichzeitig mit Würfel-Effekt.
+// CubeSpaces 6.15 – wechselt die Desktops auf ALLEN Monitoren gleichzeitig mit Würfel-Effekt.
 //
 // Ablauf bei einem Wechsel:
 //   1. Bildschirmfoto jedes Monitors (ScreenCaptureKit, parallel)
@@ -21,7 +21,7 @@
 //   AppDelegate.swift     Start, Rechte, Benachrichtigungen
 //   Controller.swift      Desktop-Wechsel (Gesten, Fenster mitnehmen, Angleichen)
 //   Overlay.swift         Würfel, Übergänge, Spiegelung, Zoom (Core Animation)
-//   TestRun.swift         Testmodus (--test right,left --diag 1) für die Entwicklung
+//   TestRun.swift         Testmodus, nur im Entwickler-Bau (-D DIAGNOSE)
 //   Menu.swift            Menüleiste ⧉            MenuGrid.swift   Kachel-Übersicht im Menü
 //   Settings.swift        Einstellungsfenster (Reiter)
 //   Localization.swift    Deutsch/Englisch nach Systemsprache

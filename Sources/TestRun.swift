@@ -1,5 +1,8 @@
 // CubeSpaces – TestRun.swift
 //
+// NUR im Entwickler-Bau enthalten (-D DIAGNOSE, siehe build.sh), nie in der weitergegebenen App:
+// Sonst könnte jedes Programm darüber Bildschirmfotos anlegen lassen.
+//
 // Testmodus für die Entwicklung: CubeSpaces führt nach dem Start selbst einige Wechsel aus.
 //   open -a CubeSpaces --args --test right,left,3 --diag 1
 //     --test  Liste von Schritten: left, right, up, down oder eine Desktopnummer (1…)
@@ -8,6 +11,7 @@
 // Ergebnisse stehen im normalen Protokoll (~/Library/Logs/CubeSpaces.log) zwischen
 // „=== TEST startet“ und „=== TEST fertig“.
 
+#if DIAGNOSE
 import AppKit
 import ScreenCaptureKit
 import CoreMedia
@@ -352,3 +356,4 @@ final class EdgeTracker: NSObject, SCStreamOutput, @unchecked Sendable {
         try? out.write(to: debugFolder.appendingPathComponent(name + ".bin"))
     }
 }
+#endif

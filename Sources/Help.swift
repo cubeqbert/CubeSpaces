@@ -223,7 +223,7 @@ final class HelpWindow: NSObject {
         • Wenn macOS für dieselbe Ecke selbst etwas eingestellt hat, lösen beide aus: Systemeinstellungen → Schreibtisch & Dock → Knopf „Aktive Ecken …“ → dort die Ecke auf „–“ stellen.
 
         ## Auf einem anderen Mac installieren
-        • Die ZIP-Datei mit der neuesten Versionsnummer (z. B. CubeSpaces-6.14.zip) aus dem Ordner „CubeSpaces“ hinüberkopieren und per Doppelklick entpacken.
+        • Die ZIP-Datei mit der neuesten Versionsnummer (z. B. CubeSpaces-6.15.zip) aus dem Ordner „CubeSpaces“ hinüberkopieren und per Doppelklick entpacken.
         • Im entpackten Ordner „Installieren.command“ doppelklicken. Beim ersten Mal blockiert macOS das, weil das Skript nicht bei Apple registriert ist.
         • Ab macOS 15: Warnung schließen, Systemeinstellungen → Datenschutz & Sicherheit öffnen, nach unten zu „Sicherheit“ blättern, „Dennoch öffnen“ klicken und bestätigen.
         • macOS 14: Rechtsklick auf „Installieren.command“ → Öffnen.
@@ -342,7 +342,7 @@ final class HelpWindow: NSObject {
         • If macOS has its own action for the same corner, both fire: System Settings → Desktop & Dock → button “Hot Corners…” → set that corner to “–”.
 
         ## Installing on another Mac
-        • Copy the ZIP with the latest version number (e.g. CubeSpaces-6.14.zip) over and unzip it with a double-click.
+        • Copy the ZIP with the latest version number (e.g. CubeSpaces-6.15.zip) over and unzip it with a double-click.
         • In the unzipped folder, double-click “Installieren.command” (“install”). macOS blocks it the first time because the script is not registered with Apple.
         • macOS 15 or later: close the warning, open System Settings → Privacy & Security, scroll down to “Security”, click “Open Anyway” and confirm.
         • macOS 14: right-click “Installieren.command” → Open.

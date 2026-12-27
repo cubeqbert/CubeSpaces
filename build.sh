@@ -8,7 +8,10 @@ BUNDLE_ID="de.qbert.CubeSpaces"
 CERT_NAME="CubeSpaces Signierung"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist 2>/dev/null)
-PAKET="CubeSpaces-${VERSION:-neu}"      # Name von Ordner und ZIP für andere Macs, z. B. CubeSpaces-5.98
+# Entwickler-Bau mit Testmodus: nur wenn es die Datei .build/diagnose gibt. Nie weitergeben!
+DEFINES=""; ZUSATZ=""
+if [ -f .build/diagnose ]; then DEFINES="-D DIAGNOSE"; ZUSATZ="-ENTWICKLER"; fi
+PAKET="CubeSpaces-${VERSION:-neu}$ZUSATZ"      # Name von Ordner und ZIP für andere Macs, z. B. CubeSpaces-5.98
 
 # ---------------------------------------------------------------------------
 # Einmalig: eigenes Signier-Zertifikat anlegen.
@@ -19,6 +22,7 @@ if ! security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_NAME"
   echo ">>> Lege einmalig das Signier-Zertifikat „$CERT_NAME“ an."
   echo ">>> macOS fragt dabei nach deinem Passwort (Zertifikat als vertrauenswürdig markieren)."
   TMP=$(mktemp -d)
+  EXPORT_PW=$(/usr/bin/openssl rand -hex 24)   # nur für die Zwischendatei, jedes Mal neu
   cat > "$TMP/cert.cnf" <<EOF
 [ req ]
 distinguished_name = dn
@@ -34,8 +38,8 @@ EOF
   /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$TMP/cert.cnf" \
       -keyout "$TMP/key.pem" -out "$TMP/cert.pem" >/dev/null 2>&1
   /usr/bin/openssl pkcs12 -export -inkey "$TMP/key.pem" -in "$TMP/cert.pem" \
-      -name "$CERT_NAME" -passout pass:cubespaces -out "$TMP/cert.p12" >/dev/null 2>&1
-  security import "$TMP/cert.p12" -k "$KEYCHAIN" -P cubespaces -T /usr/bin/codesign >/dev/null 2>&1
+      -name "$CERT_NAME" -passout "pass:$EXPORT_PW" -out "$TMP/cert.p12" >/dev/null 2>&1
+  security import "$TMP/cert.p12" -k "$KEYCHAIN" -P "$EXPORT_PW" -T /usr/bin/codesign >/dev/null 2>&1
   security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "$TMP/cert.pem"
   rm -rf "$TMP"
   if security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_NAME"; then
@@ -68,21 +72,23 @@ security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_NAME" && S
   mkdir -p .build
   for ARCH in x86_64 arm64; do
     echo "--- baue für $ARCH"
-    swiftc -O -swift-version 5 -target "$ARCH-apple-macos14.0" $FRAMEWORKS \
+    swiftc -O $DEFINES -swift-version 5 -target "$ARCH-apple-macos14.0" $FRAMEWORKS \
       Sources/*.swift -o ".build/CubeSpaces-$ARCH" || { echo "BUILD FEHLGESCHLAGEN ($ARCH)"; exit 1; }
   done
   lipo -create .build/CubeSpaces-x86_64 .build/CubeSpaces-arm64 -output "$APP/Contents/MacOS/CubeSpaces" \
     || { echo "ZUSAMMENFÜGEN FEHLGESCHLAGEN"; exit 1; }
   echo "Architekturen: $(lipo -archs "$APP/Contents/MacOS/CubeSpaces")"
 
+  # „runtime“ = Hardened Runtime: verhindert, dass fremder Code in die App geladen wird und ihre Rechte mitbenutzt
+  SIGN_OPTIONS=(--force --deep --options runtime --entitlements CubeSpaces.entitlements --identifier "$BUNDLE_ID")
   if [ "$SIGN_WITH_CERT" = "1" ]; then
     echo "Signiere mit Zertifikat „$CERT_NAME“"
-    codesign --force --deep -s "$CERT_NAME" --identifier "$BUNDLE_ID" "$APP" \
-      || { echo "SIGNIEREN MIT ZERTIFIKAT FEHLGESCHLAGEN – signiere ohne"; codesign --force --deep -s - --identifier "$BUNDLE_ID" "$APP"; }
+    codesign "${SIGN_OPTIONS[@]}" -s "$CERT_NAME" "$APP" \
+      || { echo "SIGNIEREN MIT ZERTIFIKAT FEHLGESCHLAGEN – signiere ohne"; codesign "${SIGN_OPTIONS[@]}" -s - "$APP"; }
   else
-    codesign --force --deep -s - --identifier "$BUNDLE_ID" "$APP" || { echo "SIGNIEREN FEHLGESCHLAGEN"; exit 1; }
+    codesign "${SIGN_OPTIONS[@]}" -s - "$APP" || { echo "SIGNIEREN FEHLGESCHLAGEN"; exit 1; }
   fi
-  codesign -dvv "$APP" 2>&1 | grep -E "Authority|Signature" || true
+  codesign -dvv "$APP" 2>&1 | grep -E "Authority|Signature|flags" || true
 
   # Weitergabe-Paket für andere Macs: App + Installationsprogramm zum Doppelklicken
   rm -rf .paket "$PAKET.zip"

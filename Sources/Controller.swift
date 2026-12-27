@@ -48,11 +48,13 @@ final class Controller {
     var loggedColorInfo = false            // Farbraum der Aufnahmen einmal ins Protokoll
     var lastCaptureBlack = false           // letzte Aufnahme blieb schwarz (Dock hängt nach der Wischgeste?)
     var blackCaptureCount = 0              // wie oft hintereinander
+#if DIAGNOSE
     // Diagnose: Bilder der nächsten Wechsel speichern (defaults write de.qbert.CubeSpaces debugSwitches -int 1)
     var debugSwitchesLeft = UserDefaults.standard.integer(forKey: "debugSwitches")
     var debugCounter = 0
     var debugContent: SCShareableContent?
     var debugStamp: String { "wechsel\(debugCounter)" }
+#endif
 
     func clearThumbnails() {
         thumbnails = [:]
@@ -510,7 +512,9 @@ final class Controller {
     /// grabPoint: Wenn gesetzt, wird gerade ein Fenster an diesem Punkt festgehalten und mitgenommen.
     func run(_ jobs: [Job], grabPoint: CGPoint? = nil) async {
         let defaults = UserDefaults.standard
+#if DIAGNOSE
         if debugSwitchesLeft > 0 { debugCounter += 1 }
+#endif
         let duration = defaults.double(forKey: "cubeDuration")
         let settle = defaults.double(forKey: "settleDelay")
         let perspective = max(0.6, defaults.double(forKey: "perspective"))
@@ -542,9 +546,11 @@ final class Controller {
             oldComposite = useBig ? compositeImage(groupOld, scene: sceneRect) : nil
             if useBig && oldComposite == nil { useBig = false; log("Zusammensetzen fehlgeschlagen → Würfel pro Monitor") }
             oldThumbSource = oldComposite ?? oldImages[0]
+#if DIAGNOSE
             if let source = oldThumbSource, debugSwitchesLeft > 0 {
                 saveDebugImage(source, name: "\(debugStamp)-1-alt-zusammengesetzt")
             }
+#endif
             let mainFrame = NSScreen.screens.first?.frame ?? sceneRect
             // Großer Würfel ohne getrennte Spaces: EIN Fenster über alle beteiligten Monitore. Dann wird
             // jedes Bild nur einmal gerechnet und beide Hälften passen an der Grenze genau zusammen.
@@ -630,6 +636,7 @@ final class Controller {
             CATransaction.commit()
             CATransaction.flush()
             lastMotionDuration = overlays.filter { !$0.passive }.map { $0.totalDuration }.max() ?? duration
+#if DIAGNOSE
             if debugSwitchesLeft > 0 {
                 // stehender Würfel kurz vor der Bewegung: muss genau so aussehen wie der Desktop
                 let stamp = debugStamp
@@ -639,6 +646,7 @@ final class Controller {
                     await self.saveDebugScreens(screensToShoot, name: "\(stamp)-3-vor-bewegung")
                 }
             }
+#endif
             log("Würfel gestartet nach \(ms()) ms (\(calm ? "ruhig, neues Bild \(ready.isEmpty ? "FEHLT" : "schon da")" : "Platzhalter: \(placeholder != nil ? "Vorschaubild" : "altes Bild")"))")
         }
         if withAnimation { await waitOverlaysVisible() }
@@ -845,6 +853,7 @@ final class Controller {
                 if byTimeout { log("WARNUNG: Animationsende nicht gemeldet → Overlays per Zeitlimit geschlossen") }
                 log(String(format: "Übergang lief von %.0f bis %.0f ms", (startTime - t0Media) * 1000, (CACurrentMediaTime() - t0Media) * 1000))
             }
+#if DIAGNOSE
             if debugSwitchesLeft > 0, let composite = newComposite ?? newImages.first ?? nil {
                 saveDebugImage(composite, name: "\(debugStamp)-2-neu-zusammengesetzt")
                 // Während der Animation beide Monitorteile MIT den eigenen Fenstern fotografieren
@@ -859,6 +868,7 @@ final class Controller {
                     }
                 }
             }
+#endif
             // Vorschaubilder erst NACH dem Würfel speichern: Verkleinern und Schreiben großer Bilder während
             // der Bewegung kostete gemessen jedes Mal ein Bild (Mikroruckler kurz nach dem Herauszoomen)
             if let source = oldThumbSource { thumbJobs.append((source, jobs[0].fromIndex)) }
@@ -866,19 +876,23 @@ final class Controller {
             // bis zum Ende der Animation warten
             let remaining = startTime + (overlays.filter { !$0.passive }.map { $0.totalDuration }.max() ?? duration) - CACurrentMediaTime() + 0.03
             if remaining > 0 { try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000)) }
+#if DIAGNOSE
             if debugSwitchesLeft > 0 {
                 // letztes Würfelbild (noch mit Overlay) festhalten – zum Vergleich mit dem echten Desktop
                 await saveDebugScreens(bigCubeGroup(jobs.map { $0.screen }), name: "\(debugStamp)-5-ende-mit-wuerfel")
             }
+#endif
         }
         closeOverlays(overlays)
         log("Fertig nach \(ms()) ms")
         for (source, index) in thumbJobs { await storeThumbnailInBackground(source, index: index) }
+#if DIAGNOSE
         if debugSwitchesLeft > 0 {
             debugSwitchesLeft -= 1
             UserDefaults.standard.set(debugSwitchesLeft, forKey: "debugSwitches")
             log("Diagnosebilder gespeichert: ~/Library/Logs/CubeSpaces-Diagnose/\(debugStamp)-*")
         }
+#endif
         // Vorschaubild des neuen Desktops in Ruhe neu aufnehmen (für die übrigen Würfelseiten)
         if (defaults.string(forKey: "cubeShape") ?? "cube") != "cube" {
             Task { @MainActor in
@@ -1130,8 +1144,9 @@ func averageBrightness(_ image: CGImage) -> Double {
     return sum / Double(size * size)
 }
 
-// MARK: - Diagnose (vorübergehend): Bilder in ~/Library/Logs/CubeSpaces-Diagnose speichern
+// MARK: - Diagnose: Bilder in ~/Library/Logs/CubeSpaces-Diagnose (nur im Entwickler-Bau, siehe build.sh)
 
+#if DIAGNOSE
 let debugFolder = FileManager.default.homeDirectoryForCurrentUser
     .appendingPathComponent("Library/Logs/CubeSpaces-Diagnose", isDirectory: true)
 
@@ -1177,6 +1192,7 @@ extension Controller {
         }
     }
 }
+#endif
 
 
 /// Erst die Abdeckungen (Standbild unter dem gemeinsamen Fenster) schließen, dann die übrigen –
